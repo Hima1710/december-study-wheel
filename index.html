@@ -1,0 +1,1202 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>عجلة المذاكرة الذكية - خطة شهر 12</title>
+    <!-- استيراد خط Cairo العربي الأنيق -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- أيقونات FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- مكتبة احتفال Confetti -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.2/dist/confetti.browser.min.js"></script>
+    <!-- مكتبة Tone.js للأصوات التفاعلية بدون روابط خارجية -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        cairo: ['Cairo', 'sans-serif'],
+                    },
+                    colors: {
+                        darkBg: '#0B1120',
+                        cardBg: '#131C31',
+                        cardHover: '#1A2540',
+                        accentPrimary: '#6366F1',
+                        accentSecondary: '#10B981',
+                        accentWarning: '#F59E0B',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: 'Cairo', sans-serif;
+            background-color: #0B1120;
+            color: #F8FAFC;
+            overflow-x: hidden;
+        }
+
+        /* تأثير توهج خفيف للعجلة */
+        .wheel-glow {
+            box-shadow: 0 0 50px -10px rgba(99, 102, 241, 0.35), 0 0 20px -5px rgba(16, 185, 129, 0.2);
+        }
+
+        /* شريط تمرير مخصص */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0B1120;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #1E293B;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #334155;
+        }
+
+        /* حركة المؤشر عند الدوران */
+        @keyframes pointerBounce {
+            0%, 100% { transform: translateX(-50%) rotate(0deg); }
+            50% { transform: translateX(-50%) rotate(-12deg); }
+        }
+        .pointer-tick {
+            animation: pointerBounce 0.12s ease-in-out infinite;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between selection:bg-indigo-500 selection:text-white">
+
+    <!-- الهيدر العلوي -->
+    <header class="border-b border-slate-800/80 bg-slate-900/70 backdrop-blur-md sticky top-0 z-30">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-2xl bg-gradient-to-tr from-indigo-600 to-purple-500 flex items-center justify-center shadow-lg shadow-indigo-500/30">
+                    <i class="fa-solid fa-dharmachakra text-white text-2xl"></i>
+                </div>
+                <div>
+                    <h1 class="text-lg sm:text-xl font-extrabold text-white tracking-tight flex items-center gap-2">
+                        عجلة المذاكرة الذكية
+                        <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">خطة شهر 12</span>
+                    </h1>
+                    <p class="text-xs text-slate-400">لف العجلة، خد مهمتك اليومية، ولمّ المنهج قبل الامتحانات</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2 sm:gap-3">
+                <button id="toggleSoundBtn" onclick="toggleSound()" class="p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition flex items-center gap-2 text-xs font-bold" title="تفعيل/كتم الصوت">
+                    <i id="soundIcon" class="fa-solid fa-volume-high text-indigo-400"></i>
+                    <span class="hidden sm:inline">الصوت</span>
+                </button>
+                <button onclick="openAddModal()" class="px-3.5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs sm:text-sm font-bold shadow-lg shadow-indigo-600/25 transition flex items-center gap-2">
+                    <i class="fa-solid fa-plus"></i>
+                    <span>إضافة مادة</span>
+                </button>
+                <button onclick="openResetModal()" class="p-2.5 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 border border-rose-500/20 transition text-xs font-bold" title="إعادة ضبط الخطة">
+                    <i class="fa-solid fa-rotate-right"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- المحتوى الرئيسي -->
+    <main class="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-6 space-y-8 flex-grow">
+
+        <!-- شريط إحصائيات شهر 12 (December Sprint Tracker) -->
+        <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+            <!-- إجمالي الشباتر -->
+            <div class="bg-[#131C31] border border-slate-800 rounded-2xl p-4 flex items-center justify-between shadow-sm">
+                <div>
+                    <p class="text-xs text-slate-400 font-semibold">إجمالي المنهج</p>
+                    <p class="text-2xl sm:text-3xl font-black text-white mt-1"><span id="statTotal">55</span> <span class="text-xs font-normal text-slate-400">شابتر</span></p>
+                </div>
+                <div class="w-11 h-11 rounded-xl bg-slate-800/80 flex items-center justify-center text-indigo-400 text-lg">
+                    <i class="fa-solid fa-layer-group"></i>
+                </div>
+            </div>
+
+            <!-- المنجز -->
+            <div class="bg-[#131C31] border border-slate-800 rounded-2xl p-4 flex items-center justify-between shadow-sm">
+                <div>
+                    <p class="text-xs text-slate-400 font-semibold">تم إنجازه</p>
+                    <p class="text-2xl sm:text-3xl font-black text-emerald-400 mt-1"><span id="statCompleted">0</span> <span class="text-xs font-normal text-slate-400" id="statPercent">(0%)</span></p>
+                </div>
+                <div class="w-11 h-11 rounded-xl bg-emerald-500/10 flex items-center justify-center text-emerald-400 text-lg">
+                    <i class="fa-solid fa-circle-check"></i>
+                </div>
+            </div>
+
+            <!-- المتبقي -->
+            <div class="bg-[#131C31] border border-slate-800 rounded-2xl p-4 flex items-center justify-between shadow-sm">
+                <div>
+                    <p class="text-xs text-slate-400 font-semibold">المتبقي حالياً</p>
+                    <p class="text-2xl sm:text-3xl font-black text-amber-400 mt-1"><span id="statRemaining">55</span> <span class="text-xs font-normal text-slate-400">شابتر</span></p>
+                </div>
+                <div class="w-11 h-11 rounded-xl bg-amber-500/10 flex items-center justify-center text-amber-400 text-lg">
+                    <i class="fa-solid fa-hourglass-half"></i>
+                </div>
+            </div>
+
+            <!-- المعدل اليومي المطلوب لشهر 12 -->
+            <div class="bg-gradient-to-br from-indigo-900/50 to-[#131C31] border border-indigo-500/30 rounded-2xl p-4 flex items-center justify-between shadow-sm">
+                <div>
+                    <div class="flex items-center gap-1.5">
+                        <p class="text-xs text-indigo-300 font-semibold">المعدل اليومي (ديسمبر)</p>
+                        <button onclick="adjustDaysLeft()" class="text-[10px] bg-indigo-500/20 hover:bg-indigo-500/30 text-indigo-200 px-1.5 py-0.5 rounded" title="تعديل الأيام المتبقية">
+                            <span id="daysLeftBadge">30 يوم</span> <i class="fa-solid fa-pen text-[9px]"></i>
+                        </button>
+                    </div>
+                    <p class="text-2xl sm:text-3xl font-black text-white mt-1"><span id="statDailyPace">1.8</span> <span class="text-xs font-normal text-indigo-200">شابتر/يوم</span></p>
+                </div>
+                <div class="w-11 h-11 rounded-xl bg-indigo-500/20 flex items-center justify-center text-indigo-300 text-lg">
+                    <i class="fa-solid fa-bolt"></i>
+                </div>
+            </div>
+        </section>
+
+        <!-- القسم الرئيسي: العجلة (يمين) + إدارة المواد (يسار) -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+            <!-- عمود العجلة والنتيجة (5 أعمدة على الشاشات الكبيرة) -->
+            <div class="lg:col-span-5 bg-[#131C31] border border-slate-800 rounded-3xl p-5 sm:p-6 flex flex-col items-center relative overflow-hidden">
+                <!-- خلفية جمالية خفيفة -->
+                <div class="absolute -top-24 -right-24 w-48 h-48 bg-indigo-600/10 rounded-full blur-3xl pointer-events-none"></div>
+                <div class="absolute -bottom-24 -left-24 w-48 h-48 bg-emerald-600/10 rounded-full blur-3xl pointer-events-none"></div>
+
+                <!-- مفتاح التركيز على المواد المهمة -->
+                <div class="w-full flex items-center justify-between bg-slate-900/80 border border-slate-800 rounded-2xl p-3 mb-5">
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-8 h-8 rounded-xl bg-amber-500/15 text-amber-400 flex items-center justify-center text-sm">
+                            <i class="fa-solid fa-star"></i>
+                        </span>
+                        <div>
+                            <p class="text-xs sm:text-sm font-bold text-white">أولوية المواد المهمة (AI / C# / SQL)</p>
+                            <p class="text-[11px] text-slate-400">تزويد فرصة ظهور أول 3 مواد في العجلة</p>
+                        </div>
+                    </div>
+                    <label class="relative inline-flex items-center cursor-pointer">
+                        <input type="checkbox" id="priorityBoostToggle" class="sr-only peer" checked onchange="handlePriorityToggle()">
+                        <div class="w-11 h-6 bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:right-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-indigo-600"></div>
+                    </label>
+                </div>
+
+                <!-- حاوية العجلة المتجاوبة -->
+                <div id="wheelWrapper" class="relative w-full max-w-[340px] aspect-square flex items-center justify-center my-2">
+                    <!-- مؤشر العجلة العلوي -->
+                    <div id="wheelPointer" class="absolute -top-3 left-1/2 -translate-x-1/2 z-20 drop-shadow-[0_4px_10px_rgba(0,0,0,0.6)]">
+                        <svg width="36" height="42" viewBox="0 0 36 42" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M18 42L2.41154 15C-0.667657 9.66667 3.18134 3 9.33975 3L26.6603 3C32.8187 3 36.6677 9.66667 33.5885 15L18 42Z" fill="#F8FAFC"/>
+                            <circle cx="18" cy="13" r="5" fill="#4F46E5"/>
+                        </svg>
+                    </div>
+
+                    <!-- Canvas العجلة -->
+                    <canvas id="wheelCanvas" class="rounded-full wheel-glow transition-transform"></canvas>
+
+                    <!-- زر المنتصف للدوران -->
+                    <button id="spinBtn" onclick="spinWheel()" class="absolute z-10 w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-gradient-to-b from-slate-800 to-slate-950 border-4 border-indigo-500 shadow-2xl flex flex-col items-center justify-center text-white font-black hover:scale-105 active:scale-95 transition-all cursor-pointer group">
+                        <span class="text-sm sm:text-base group-hover:text-indigo-300 transition">لفّ</span>
+                        <span class="text-[10px] text-slate-400 font-semibold">العجلة</span>
+                    </button>
+                </div>
+
+                <!-- رسالة في حالة إنهاء كل المواد -->
+                <div id="allCompletedBanner" class="hidden w-full mt-4 bg-emerald-500/15 border border-emerald-500/30 rounded-2xl p-4 text-center">
+                    <p class="text-emerald-300 font-extrabold text-base">🎉 عاش يا بطل! خلصت كل الشباتر!</p>
+                    <p class="text-xs text-slate-300 mt-1">تقدر تعمل إعادة ضبط أو تضيف شباتر مراجعة جديدة.</p>
+                </div>
+
+                <!-- بطاقة النتيجة والمهمة اليومية (تظهر بعد دوران العجلة) -->
+                <div id="resultCard" class="hidden w-full mt-5 bg-slate-900/95 border-2 border-indigo-500/50 rounded-2xl p-4 sm:p-5 shadow-xl transition-all">
+                    <div class="flex items-start justify-between gap-2">
+                        <div>
+                            <span id="resultPriorityBadge" class="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30 mb-1.5">
+                                <i class="fa-solid fa-fire"></i> مادة أساسية ومهمة جداً
+                            </span>
+                            <h3 id="resultSubjectName" class="text-xl sm:text-2xl font-black text-white">الذكاء الاصطناعي (AI)</h3>
+                            <p id="resultSubjectNote" class="text-xs text-indigo-300 mt-1 flex items-center gap-1.5">
+                                <i class="fa-solid fa-code"></i> <span>تحتوي على بايثون في شابتر 7</span>
+                            </p>
+                        </div>
+                        <div class="text-left bg-slate-800 px-3 py-1.5 rounded-xl border border-slate-700">
+                            <span class="block text-[10px] text-slate-400">المتبقي فيها</span>
+                            <span id="resultRemainingCount" class="text-base font-black text-white">8 شباتر</span>
+                        </div>
+                    </div>
+
+                    <!-- تحديد عدد الشباتر المطلوب مذاكرتها اليوم -->
+                    <div class="mt-4 pt-4 border-t border-slate-800">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs font-bold text-slate-300">هدفك النهاردة في المادة دي:</span>
+                            <span id="smartSuggestionTip" class="text-[11px] text-emerald-400 font-semibold">اقتراح ذكي حسب حجم الشباتر</span>
+                        </div>
+
+                        <div class="flex items-center justify-between bg-slate-800/80 rounded-xl p-2 border border-slate-700">
+                            <button onclick="changeTargetChapters(-1)" class="w-10 h-10 rounded-lg bg-slate-700 hover:bg-slate-600 text-white font-bold flex items-center justify-center transition">
+                                <i class="fa-solid fa-minus"></i>
+                            </button>
+                            <div class="text-center">
+                                <span id="targetChaptersDisplay" class="text-2xl font-black text-indigo-400">1</span>
+                                <span class="text-xs text-slate-300 font-bold mr-1">شابتر</span>
+                                <p id="chapterSizeHint" class="text-[10px] text-slate-400">شابتر دسم وكبير — ركّز فيه كويس</p>
+                            </div>
+                            <button onclick="changeTargetChapters(1)" class="w-10 h-10 rounded-lg bg-slate-700 hover:bg-slate-600 text-white font-bold flex items-center justify-center transition">
+                                <i class="fa-solid fa-plus"></i>
+                            </button>
+                        </div>
+
+                        <!-- أزرار الإجراء بعد الاختيار -->
+                        <div class="grid grid-cols-2 gap-2.5 mt-4">
+                            <button onclick="completeDailyTarget()" class="col-span-2 sm:col-span-1 py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs sm:text-sm shadow-lg shadow-emerald-600/20 transition flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-check-double"></i>
+                                <span>تمت المذاكرة (+<span id="btnConfirmCount">1</span>)</span>
+                            </button>
+                            <button onclick="spinWheel()" class="col-span-2 sm:col-span-1 py-3 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-bold text-xs sm:text-sm transition flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-rotate"></i>
+                                <span>لفّ العجلة تاني</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- عمود لوحة المواد والشباتر (7 أعمدة على الشاشات الكبيرة) -->
+            <div class="lg:col-span-7 space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                        <h2 class="text-lg sm:text-xl font-extrabold text-white flex items-center gap-2">
+                            <i class="fa-solid fa-book-open text-indigo-400"></i>
+                            المواد والشباتر الخاصة بيك
+                        </h2>
+                        <p class="text-xs text-slate-400">سجّل كل شابتر تخلصه، والعجلة هتحدث نفسها تلقائياً</p>
+                    </div>
+
+                    <!-- شريط التقدم الكلي -->
+                    <div class="flex items-center gap-3 bg-[#131C31] border border-slate-800 px-3.5 py-2 rounded-xl">
+                        <span class="text-xs text-slate-400 font-bold">التقدم العام:</span>
+                        <div class="w-24 sm:w-32 h-2.5 bg-slate-800 rounded-full overflow-hidden">
+                            <div id="overallProgressBar" class="h-full bg-gradient-to-l from-emerald-400 to-indigo-500 transition-all duration-500" style="width: 0%"></div>
+                        </div>
+                        <span id="overallProgressText" class="text-xs font-black text-emerald-400">0%</span>
+                    </div>
+                </div>
+
+                <!-- قائمة كروت المواد -->
+                <div id="subjectsContainer" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- يتم توليد الكروت ديناميكياً عبر JavaScript -->
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- الفوتر -->
+    <footer class="border-t border-slate-800/80 py-4 text-center text-xs text-slate-500 mt-10">
+        تم التصميم خصيصاً لخطة شهر 12 — بالتوفيق في لمّ المنهج والامتحانات 🚀
+    </footer>
+
+    <!-- نافذة إضافة / تعديل مادة (Modal) -->
+    <div id="subjectModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+        <div class="bg-[#131C31] border border-slate-700 rounded-3xl w-full max-w-md p-6 shadow-2xl">
+            <div class="flex items-center justify-between mb-4">
+                <h3 id="modalTitle" class="text-lg font-extrabold text-white">إضافة مادة جديدة</h3>
+                <button onclick="closeSubjectModal()" class="w-8 h-8 rounded-lg bg-slate-800 text-slate-400 hover:text-white flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <form id="subjectForm" onsubmit="saveSubject(event)" class="space-y-4">
+                <input type="hidden" id="editSubjectId">
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-300 mb-1.5">اسم المادة</label>
+                    <input type="text" id="inputName" required placeholder="مثال: شبكات الحاسب" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-indigo-500">
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-300 mb-1.5">إجمالي الشباتر</label>
+                        <input type="number" id="inputTotal" min="1" max="100" required value="10" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-indigo-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-300 mb-1.5">المنجز منها</label>
+                        <input type="number" id="inputCompleted" min="0" max="100" required value="0" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-indigo-500">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-300 mb-1.5">حجم الشابتر (للاقتراح اليومي)</label>
+                    <select id="inputDensity" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-indigo-500">
+                        <option value="heavy">كبير ودسم جداً (اقتراح 1 شابتر/يوم)</option>
+                        <option value="medium">متوسط الحجم (اقتراح 1 - 2 شابتر/يوم)</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-300 mb-1.5">ملاحظة مهمة (اختياري)</label>
+                    <input type="text" id="inputNote" placeholder="مثال: شابتر 7 عملي بايثون" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-indigo-500">
+                </div>
+
+                <div class="flex items-center justify-between bg-slate-900/80 p-3 rounded-xl border border-slate-800">
+                    <span class="text-xs font-bold text-amber-300"><i class="fa-solid fa-star ml-1"></i> مادة ذات أولوية قصوى</span>
+                    <input type="checkbox" id="inputPriority" class="w-4 h-4 accent-indigo-600 rounded">
+                </div>
+
+                <div class="flex items-center gap-2.5 pt-2">
+                    <button type="submit" class="flex-1 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-sm transition">حفظ التغييرات</button>
+                    <button type="button" onclick="closeSubjectModal()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-sm transition">إلغاء</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- نافذة تأكيد إعادة الضبط (Custom Modal بدلاً من confirm) -->
+    <div id="resetModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+        <div class="bg-[#131C31] border border-slate-700 rounded-3xl w-full max-w-sm p-6 text-center shadow-2xl">
+            <div class="w-14 h-14 rounded-2xl bg-rose-500/15 text-rose-400 flex items-center justify-center text-2xl mx-auto mb-3">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+            </div>
+            <h3 class="text-lg font-extrabold text-white">إعادة ضبط خطة المذاكرة؟</h3>
+            <p class="text-xs text-slate-400 mt-1.5 leading-relaxed">هيتم تصفير الشباتر المنجزة وإرجاع المواد الأساسية الـ 5 (55 شابتر) للبداية عشان تبدأ دورة جديدة.</p>
+            <div class="grid grid-cols-2 gap-2.5 mt-5">
+                <button onclick="confirmReset()" class="py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs sm:text-sm transition">نعم، ابدأ من الأول</button>
+                <button onclick="closeResetModal()" class="py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-xs sm:text-sm transition">تراجع</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- نافذة تعديل الأيام المتبقية في شهر 12 -->
+    <div id="daysModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+        <div class="bg-[#131C31] border border-slate-700 rounded-3xl w-full max-w-sm p-6 text-center shadow-2xl">
+            <h3 class="text-lg font-extrabold text-white">الأيام المتبقية في شهر 12</h3>
+            <p class="text-xs text-slate-400 mt-1">حدد فاضلك كام يوم في الشهر عشان نحسبلك المعدل اليومي بدقة</p>
+            <input type="number" id="inputDaysLeft" min="1" max="60" value="30" class="w-32 text-center text-2xl font-black bg-slate-900 border border-indigo-500 rounded-xl py-2 text-white mt-4 focus:outline-none">
+            <div class="grid grid-cols-2 gap-2.5 mt-5">
+                <button onclick="saveDaysLeft()" class="py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-sm transition">تحديث</button>
+                <button onclick="closeDaysModal()" class="py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-sm transition">إلغاء</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- إشعار عائم (Toast Notification) -->
+    <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 bg-slate-900 border border-indigo-500/50 text-white px-5 py-3 rounded-2xl shadow-2xl flex items-center gap-2.5 text-xs sm:text-sm font-bold opacity-0 pointer-events-none transition-all duration-300 translate-y-4">
+        <i id="toastIcon" class="fa-solid fa-circle-check text-emerald-400 text-base"></i>
+        <span id="toastMsg">تم الحفظ بنجاح</span>
+    </div>
+
+    <script>
+        // ==========================================
+        // 1. البيانات الافتراضية للمواد (خطة شهر 12)
+        // ==========================================
+        const DEFAULT_SUBJECTS = [
+            {
+                id: 'sub-ai',
+                name: 'الذكاء الاصطناعي (AI)',
+                total: 8,
+                completed: 0,
+                priority: true,
+                density: 'heavy',
+                note: 'مهمة جداً — تحتوي على بايثون (مقدمة كاملة في شابتر 7)',
+                color: '#6366F1' // Indigo
+            },
+            {
+                id: 'sub-sw',
+                name: 'تصميم برامج',
+                total: 16,
+                completed: 0,
+                priority: true,
+                density: 'heavy',
+                note: 'مهمة جداً — تحتوي على البرمجة بلغة C#',
+                color: '#EC4899' // Pink
+            },
+            {
+                id: 'sub-db',
+                name: 'قواعد بيانات',
+                total: 5,
+                completed: 0,
+                priority: true,
+                density: 'heavy',
+                note: 'مهمة جداً — تحتوي على لغة SQL',
+                color: '#10B981' // Emerald
+            },
+            {
+                id: 'sub-inv',
+                name: 'مبادئ الاستثمار',
+                total: 15,
+                completed: 0,
+                priority: false,
+                density: 'medium',
+                note: 'تحتاج توزيع منتظم على مدار الشهر',
+                color: '#F59E0B' // Amber
+            },
+            {
+                id: 'sub-eco',
+                name: 'الاقتصاد الكلي',
+                total: 11,
+                completed: 0,
+                priority: false,
+                density: 'medium',
+                note: 'تحتاج تركيز في الرسومات والمفاهيم',
+                color: '#06B6D4' // Cyan
+            }
+        ];
+
+        const STORAGE_KEY = 'study_wheel_december_v1';
+
+        // حالة التطبيق
+        let appState = {
+            subjects: [],
+            priorityBoost: true,
+            daysLeft: 30,
+            soundEnabled: true
+        };
+
+        // متغيرات العجلة والدوران
+        let wheelSegments = []; // الشرائح الفعلية على العجلة (مع مراعاة الوزن للأولوية)
+        let currentRotation = 0; // بالراديان
+        let isSpinning = false;
+        let selectedSubjectId = null;
+        let targetChaptersToday = 1;
+
+        // ==========================================
+        // 2. التهيئة والتخزين المحلي (LocalStorage)
+        // ==========================================
+        function loadState() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    appState.subjects = Array.isArray(parsed.subjects) && parsed.subjects.length > 0
+                        ? parsed.subjects
+                        : JSON.parse(JSON.stringify(DEFAULT_SUBJECTS));
+                    appState.priorityBoost = parsed.priorityBoost !== undefined ? parsed.priorityBoost : true;
+                    appState.daysLeft = parsed.daysLeft || 30;
+                    appState.soundEnabled = parsed.soundEnabled !== undefined ? parsed.soundEnabled : true;
+                } else {
+                    appState.subjects = JSON.parse(JSON.stringify(DEFAULT_SUBJECTS));
+                }
+            } catch (e) {
+                appState.subjects = JSON.parse(JSON.stringify(DEFAULT_SUBJECTS));
+            }
+
+            document.getElementById('priorityBoostToggle').checked = appState.priorityBoost;
+            updateSoundUI();
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+            } catch (e) {
+                console.error('Error saving state:', e);
+            }
+        }
+
+        // ==========================================
+        // 3. المؤثرات الصوتية باستخدام Tone.js
+        // ==========================================
+        let tickSynth = null;
+        let winSynth = null;
+
+        function initAudio() {
+            if (!tickSynth && typeof Tone !== 'undefined') {
+                tickSynth = new Tone.MembraneSynth({
+                    pitchDecay: 0.01,
+                    octaves: 2,
+                    oscillator: { type: 'sine' },
+                    envelope: { attack: 0.001, decay: 0.05, sustain: 0, release: 0.01 }
+                }).toDestination();
+                tickSynth.volume.value = -12;
+
+                winSynth = new Tone.PolySynth(Tone.Synth).toDestination();
+                winSynth.volume.value = -8;
+            }
+        }
+
+        function playTickSound() {
+            if (!appState.soundEnabled) return;
+            try {
+                initAudio();
+                if (Tone.context.state !== 'running') Tone.start();
+                tickSynth.triggerAttackRelease('C5', '32n');
+            } catch (e) {}
+        }
+
+        function playWinSound() {
+            if (!appState.soundEnabled) return;
+            try {
+                initAudio();
+                if (Tone.context.state !== 'running') Tone.start();
+                const now = Tone.now();
+                winSynth.triggerAttackRelease(['C5', 'E5', 'G5'], '8n', now);
+                winSynth.triggerAttackRelease(['E5', 'G5', 'C6'], '4n', now + 0.15);
+            } catch (e) {}
+        }
+
+        function toggleSound() {
+            appState.soundEnabled = !appState.soundEnabled;
+            saveState();
+            updateSoundUI();
+            showToast(appState.soundEnabled ? 'تم تفعيل المؤثرات الصوتية' : 'تم كتم الصوت');
+        }
+
+        function updateSoundUI() {
+            const icon = document.getElementById('soundIcon');
+            if (appState.soundEnabled) {
+                icon.className = 'fa-solid fa-volume-high text-indigo-400';
+            } else {
+                icon.className = 'fa-solid fa-volume-xmark text-slate-500';
+            }
+        }
+
+        // ==========================================
+        // 4. بناء ورسم عجلة الحظ (Canvas)
+        // ==========================================
+        function buildWheelSegments() {
+            const activeSubjects = appState.subjects.filter(s => (s.total - s.completed) > 0);
+            wheelSegments = [];
+
+            if (activeSubjects.length === 0) return;
+
+            // إذا كان خيار التركيز على المواد المهمة مفعلاً، نكرر شريحة المادة المهمة مرتين لزيادة احتمالية ظهورها
+            activeSubjects.forEach(sub => {
+                const weight = (appState.priorityBoost && sub.priority && activeSubjects.length > 1) ? 2 : 1;
+                for (let i = 0; i < weight; i++) {
+                    wheelSegments.push(sub);
+                }
+            });
+
+            // توزيع الشرائح بشكل متباعد حتى لا تتجاور شريحتان لنفس المادة
+            if (wheelSegments.length > 2) {
+                const arranged = [];
+                const groups = {};
+                wheelSegments.forEach(s => {
+                    if (!groups[s.id]) groups[s.id] = [];
+                    groups[s.id].push(s);
+                });
+                let added = true;
+                while (added) {
+                    added = false;
+                    for (const id in groups) {
+                        if (groups[id].length > 0) {
+                            arranged.push(groups[id].pop());
+                            added = true;
+                        }
+                    }
+                }
+                wheelSegments = arranged;
+            }
+        }
+
+        function resizeAndDrawWheel() {
+            const wrapper = document.getElementById('wheelWrapper');
+            const canvas = document.getElementById('wheelCanvas');
+            if (!wrapper || !canvas) return;
+
+            const size = wrapper.clientWidth;
+            const dpr = window.devicePixelRatio || 1;
+            canvas.width = size * dpr;
+            canvas.height = size * dpr;
+            canvas.style.width = `${size}px`;
+            canvas.style.height = `${size}px`;
+
+            const ctx = canvas.getContext('2d');
+            ctx.scale(dpr, dpr);
+
+            drawWheel(ctx, size);
+        }
+
+        function drawWheel(ctx, size) {
+            const center = size / 2;
+            const radius = center - 8;
+
+            ctx.clearRect(0, 0, size, size);
+
+            // إطار خارجي أنيق
+            ctx.beginPath();
+            ctx.arc(center, center, radius + 5, 0, Math.PI * 2);
+            ctx.fillStyle = '#1E293B';
+            ctx.fill();
+
+            if (wheelSegments.length === 0) {
+                // في حالة إنهاء جميع المواد
+                ctx.beginPath();
+                ctx.arc(center, center, radius, 0, Math.PI * 2);
+                ctx.fillStyle = '#065F46';
+                ctx.fill();
+                ctx.fillStyle = '#FFFFFF';
+                ctx.font = 'bold 18px Cairo';
+                ctx.textAlign = 'center';
+                ctx.fillText('تم إنهاء جميع المواد! 🎉', center, center - 35);
+                return;
+            }
+
+            const numSegments = wheelSegments.length;
+            const arcSize = (Math.PI * 2) / numSegments;
+
+            for (let i = 0; i < numSegments; i++) {
+                const sub = wheelSegments[i];
+                const startAngle = currentRotation + i * arcSize;
+                const endAngle = startAngle + arcSize;
+
+                // رسم الشريحة
+                ctx.beginPath();
+                ctx.moveTo(center, center);
+                ctx.arc(center, center, radius, startAngle, endAngle);
+                ctx.closePath();
+
+                ctx.fillStyle = sub.color;
+                ctx.fill();
+
+                // حدود بين الشرائح
+                ctx.lineWidth = 2;
+                ctx.strokeStyle = '#0B1120';
+                ctx.stroke();
+
+                // رسم النص داخل الشريحة
+                ctx.save();
+                ctx.translate(center, center);
+                ctx.rotate(startAngle + arcSize / 2);
+
+                ctx.textAlign = 'right';
+                ctx.fillStyle = '#FFFFFF';
+                ctx.shadowColor = 'rgba(0, 0, 0, 0.5)';
+                ctx.shadowBlur = 4;
+
+                // تقصير الاسم الطويل قليلاً ليتناسب مع الشريحة
+                const remaining = sub.total - sub.completed;
+                let label = sub.name.replace(' (AI)', '');
+                if (label.length > 15) label = label.substring(0, 14) + '..';
+
+                const fontSize = numSegments > 6 ? 12 : 14;
+                ctx.font = `800 ${fontSize}px Cairo`;
+                ctx.fillText(label, radius - 18, -3);
+
+                // عرض المتبقي تحت الاسم بخط أصغر
+                ctx.font = `600 ${fontSize - 3}px Cairo`;
+                ctx.fillStyle = 'rgba(255,255,255,0.88)';
+                ctx.fillText(`باقي ${remaining}`, radius - 18, 13);
+
+                // نجمة للمواد ذات الأولوية
+                if (sub.priority) {
+                    ctx.fillStyle = '#FDE047';
+                    ctx.fillText('★', radius - 18, -17);
+                }
+
+                ctx.restore();
+            }
+
+            // حلقة داخلية حول زر المنتصف
+            ctx.beginPath();
+            ctx.arc(center, center, 44, 0, Math.PI * 2);
+            ctx.fillStyle = '#0F172A';
+            ctx.fill();
+        }
+
+        // ==========================================
+        // 5. منطق دوران العجلة واختيار المادة
+        // ==========================================
+        function spinWheel() {
+            if (isSpinning || wheelSegments.length === 0) return;
+
+            isSpinning = true;
+            const spinBtn = document.getElementById('spinBtn');
+            const pointer = document.getElementById('wheelPointer');
+            const resultCard = document.getElementById('resultCard');
+
+            spinBtn.classList.add('opacity-70', 'cursor-not-allowed');
+            pointer.classList.add('pointer-tick');
+            resultCard.classList.add('hidden');
+
+            // عدد لفات عشوائي (من 5 إلى 8 لفات كاملة + زاوية عشوائية)
+            const extraSpins = (5 + Math.random() * 3) * Math.PI * 2;
+            const randomOffset = Math.random() * Math.PI * 2;
+            const startRotation = currentRotation;
+            const targetRotation = startRotation + extraSpins + randomOffset;
+
+            const duration = 3800; // 3.8 ثانية
+            const startTime = performance.now();
+            const numSegments = wheelSegments.length;
+            const arcSize = (Math.PI * 2) / numSegments;
+            let lastSegmentIndex = -1;
+
+            function animate(now) {
+                const elapsed = now - startTime;
+                const progress = Math.min(elapsed / duration, 1);
+
+                // دالة تباطؤ سلسة (Ease Out Cubic / Quart)
+                const easeOut = 1 - Math.pow(1 - progress, 4);
+                currentRotation = startRotation + (targetRotation - startRotation) * easeOut;
+
+                // حساب الشريحة التي تمر تحت المؤشر العلوي (-Math.PI / 2)
+                const pointerAngle = (3 * Math.PI) / 2; // 270 درجة (أعلى العجلة)
+                const normalizedAngle = (pointerAngle - (currentRotation % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+                const currentSegmentIndex = Math.floor(normalizedAngle / arcSize) % numSegments;
+
+                if (currentSegmentIndex !== lastSegmentIndex) {
+                    lastSegmentIndex = currentSegmentIndex;
+                    playTickSound();
+                }
+
+                const canvas = document.getElementById('wheelCanvas');
+                const ctx = canvas.getContext('2d');
+                drawWheel(ctx, document.getElementById('wheelWrapper').clientWidth);
+
+                if (progress < 1) {
+                    requestAnimationFrame(animate);
+                } else {
+                    isSpinning = false;
+                    spinBtn.classList.remove('opacity-70', 'cursor-not-allowed');
+                    pointer.classList.remove('pointer-tick');
+
+                    const chosenSubject = wheelSegments[currentSegmentIndex];
+                    handleWheelResult(chosenSubject);
+                }
+            }
+
+            requestAnimationFrame(animate);
+        }
+
+        function handleWheelResult(subject) {
+            if (!subject) return;
+            selectedSubjectId = subject.id;
+            const remaining = subject.total - subject.completed;
+
+            // اقتراح عدد الشباتر الذكي
+            // إذا كان الشابتر دسم وكبير (heavy) نقترح 1، وإذا كان متوسط نقترح 1 أو 2 حسب المتبقي
+            let suggested = 1;
+            if (subject.density === 'medium' && remaining >= 2 && appState.daysLeft <= 25) {
+                suggested = 2;
+            }
+            targetChaptersToday = Math.min(suggested, remaining);
+
+            // تحديث واجهة بطاقة النتيجة
+            document.getElementById('resultSubjectName').textContent = subject.name;
+            document.getElementById('resultRemainingCount').textContent = `${remaining} ${remaining === 1 ? 'شابتر' : 'شباتر'}`;
+
+            const priorityBadge = document.getElementById('resultPriorityBadge');
+            if (subject.priority) {
+                priorityBadge.classList.remove('hidden');
+            } else {
+                priorityBadge.classList.add('hidden');
+            }
+
+            const noteEl = document.getElementById('resultSubjectNote');
+            if (subject.note) {
+                noteEl.classList.remove('hidden');
+                noteEl.querySelector('span').textContent = subject.note;
+            } else {
+                noteEl.classList.add('hidden');
+            }
+
+            updateTargetChaptersUI(subject);
+
+            const resultCard = document.getElementById('resultCard');
+            resultCard.classList.remove('hidden');
+
+            // تأثير صوتي واحتفالي خفيف
+            playWinSound();
+            if (typeof confetti === 'function') {
+                confetti({
+                    particleCount: 55,
+                    spread: 60,
+                    origin: { y: 0.65 }
+                });
+            }
+        }
+
+        function changeTargetChapters(delta) {
+            if (!selectedSubjectId) return;
+            const subject = appState.subjects.find(s => s.id === selectedSubjectId);
+            if (!subject) return;
+
+            const remaining = subject.total - subject.completed;
+            const nextVal = targetChaptersToday + delta;
+            if (nextVal >= 1 && nextVal <= remaining) {
+                targetChaptersToday = nextVal;
+                updateTargetChaptersUI(subject);
+            }
+        }
+
+        function updateTargetChaptersUI(subject) {
+            document.getElementById('targetChaptersDisplay').textContent = targetChaptersToday;
+            document.getElementById('btnConfirmCount').textContent = targetChaptersToday;
+
+            const hintEl = document.getElementById('chapterSizeHint');
+            if (subject.density === 'heavy') {
+                hintEl.textContent = targetChaptersToday === 1
+                    ? 'شابتر كبير ومليان معلومات — 1 ممتاز جداً اليوم'
+                    : 'تحدي قوي! تقسيم الشباتر على فترتين هيساعدك';
+            } else {
+                hintEl.textContent = targetChaptersToday >= 2
+                    ? 'معدل ممتاز لإنجاز المادة في شهر 12'
+                    : 'خطوة ثابتة النهاردة — تقدر تزود لو عندك وقت';
+            }
+        }
+
+        function completeDailyTarget() {
+            if (!selectedSubjectId) return;
+            const subject = appState.subjects.find(s => s.id === selectedSubjectId);
+            if (!subject) return;
+
+            subject.completed = Math.min(subject.total, subject.completed + targetChaptersToday);
+            saveState();
+
+            document.getElementById('resultCard').classList.add('hidden');
+            selectedSubjectId = null;
+
+            refreshAll();
+            playWinSound();
+
+            if (typeof confetti === 'function') {
+                confetti({
+                    particleCount: 80,
+                    spread: 75,
+                    origin: { y: 0.6 }
+                });
+            }
+
+            showToast(`عاش! تم تسجيل إنجاز ${targetChaptersToday} شابتر في ${subject.name}`);
+        }
+
+        // ==========================================
+        // 6. عرض وإدارة كروت المواد والإحصائيات
+        // ==========================================
+        function renderSubjects() {
+            const container = document.getElementById('subjectsContainer');
+            container.innerHTML = '';
+
+            appState.subjects.forEach(sub => {
+                const remaining = sub.total - sub.completed;
+                const percent = sub.total > 0 ? Math.round((sub.completed / sub.total) * 100) : 100;
+                const isDone = remaining === 0;
+
+                const card = document.createElement('div');
+                card.className = `bg-[#131C31] border ${isDone ? 'border-emerald-500/40 bg-emerald-950/10' : 'border-slate-800 hover:border-slate-700'} rounded-2xl p-4 flex flex-col justify-between transition-all shadow-sm`;
+
+                card.innerHTML = `
+                    <div>
+                        <div class="flex items-start justify-between gap-2">
+                            <div class="flex items-center gap-2.5">
+                                <span class="w-3.5 h-3.5 rounded-full shrink-0" style="background-color: ${sub.color}"></span>
+                                <h3 class="font-extrabold text-base text-white ${isDone ? 'line-through text-slate-400' : ''}">${sub.name}</h3>
+                            </div>
+                            <div class="flex items-center gap-1">
+                                <button onclick="openEditModal('${sub.id}')" class="w-7 h-7 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-slate-400 hover:text-white flex items-center justify-center text-xs transition" title="تعديل المادة">
+                                    <i class="fa-solid fa-pen"></i>
+                                </button>
+                                <button onclick="deleteSubject('${sub.id}')" class="w-7 h-7 rounded-lg bg-slate-800/80 hover:bg-rose-500/20 text-slate-400 hover:text-rose-400 flex items-center justify-center text-xs transition" title="حذف المادة">
+                                    <i class="fa-solid fa-trash"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- الشارات (Badges) -->
+                        <div class="flex flex-wrap items-center gap-1.5 mt-2">
+                            ${sub.priority ? `
+                                <span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-300 border border-amber-500/25">
+                                    <i class="fa-solid fa-star text-[9px] ml-0.5"></i> أولوية قصوى
+                                </span>
+                            ` : `
+                                <span class="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-slate-800 text-slate-400">
+                                    أولوية متوسطة
+                                </span>
+                            `}
+                            <span class="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-slate-800 text-slate-300">
+                                ${sub.density === 'heavy' ? 'شباتر دسمة' : 'شباتر متوسطة'}
+                            </span>
+                            ${isDone ? `
+                                <span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300">
+                                    <i class="fa-solid fa-check ml-0.5"></i> مكتملة
+                                </span>
+                            ` : ''}
+                        </div>
+
+                        ${sub.note ? `
+                            <p class="text-[11px] text-slate-400 mt-2.5 bg-slate-900/60 px-2.5 py-1.5 rounded-lg border border-slate-800/80">
+                                <i class="fa-solid fa-circle-info text-indigo-400 ml-1"></i> ${sub.note}
+                            </p>
+                        ` : ''}
+                    </div>
+
+                    <div class="mt-4 pt-3 border-t border-slate-800/80">
+                        <div class="flex items-center justify-between text-xs mb-1.5">
+                            <span class="text-slate-400 font-semibold">المنجز: <strong class="text-white">${sub.completed}</strong> من <strong class="text-white">${sub.total}</strong></span>
+                            <span class="font-extrabold ${isDone ? 'text-emerald-400' : 'text-indigo-400'}">${percent}%</span>
+                        </div>
+
+                        <!-- شريط التقدم -->
+                        <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden mb-3">
+                            <div class="h-full transition-all duration-500 rounded-full" style="width: ${percent}%; background-color: ${isDone ? '#10B981' : sub.color}"></div>
+                        </div>
+
+                        <!-- أزرار التحكم السريع بالشباتر -->
+                        <div class="flex items-center justify-between gap-2">
+                            <button onclick="quickAdjustChapter('${sub.id}', -1)" ${sub.completed === 0 ? 'disabled' : ''} class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 disabled:opacity-40 disabled:cursor-not-allowed text-slate-300 text-xs font-bold transition flex items-center gap-1">
+                                <i class="fa-solid fa-rotate-left"></i> تراجع
+                            </button>
+
+                            <button onclick="quickAdjustChapter('${sub.id}', 1)" ${isDone ? 'disabled' : ''} class="flex-1 py-1.5 px-3 rounded-xl ${isDone ? 'bg-emerald-600/20 text-emerald-400 cursor-default' : 'bg-indigo-600/20 hover:bg-indigo-600 text-indigo-300 hover:text-white border border-indigo-500/30'} text-xs font-extrabold transition flex items-center justify-center gap-1.5">
+                                ${isDone ? '<i class="fa-solid fa-check-circle"></i> خلصت المادة!' : '<i class="fa-solid fa-plus"></i> خلصت شابتر'}
+                            </button>
+                        </div>
+                    </div>
+                `;
+
+                container.appendChild(card);
+            });
+        }
+
+        function quickAdjustChapter(id, delta) {
+            const sub = appState.subjects.find(s => s.id === id);
+            if (!sub) return;
+
+            const nextVal = sub.completed + delta;
+            if (nextVal >= 0 && nextVal <= sub.total) {
+                sub.completed = nextVal;
+                saveState();
+                refreshAll();
+
+                if (delta > 0) {
+                    showToast(`تم تسجيل شابتر في ${sub.name} (${sub.completed}/${sub.total})`);
+                }
+            }
+        }
+
+        function updateStats() {
+            const total = appState.subjects.reduce((acc, s) => acc + s.total, 0);
+            const completed = appState.subjects.reduce((acc, s) => acc + s.completed, 0);
+            const remaining = Math.max(0, total - completed);
+            const percent = total > 0 ? Math.round((completed / total) * 100) : 0;
+
+            document.getElementById('statTotal').textContent = total;
+            document.getElementById('statCompleted').textContent = completed;
+            document.getElementById('statPercent').textContent = `(${percent}%)`;
+            document.getElementById('statRemaining').textContent = remaining;
+
+            document.getElementById('overallProgressBar').style.width = `${percent}%`;
+            document.getElementById('overallProgressText').textContent = `${percent}%`;
+
+            // حساب المعدل اليومي المتبقي لشهر 12
+            document.getElementById('daysLeftBadge').textContent = `${appState.daysLeft} يوم`;
+            const dailyPace = appState.daysLeft > 0 ? (remaining / appState.daysLeft).toFixed(1) : remaining;
+            document.getElementById('statDailyPace').textContent = remaining === 0 ? '0' : dailyPace;
+
+            // إظهار/إخفاء لافتة إتمام المنهج
+            const allDoneBanner = document.getElementById('allCompletedBanner');
+            const spinBtn = document.getElementById('spinBtn');
+            if (remaining === 0 && total > 0) {
+                allDoneBanner.classList.remove('hidden');
+                spinBtn.classList.add('opacity-50', 'pointer-events-none');
+            } else {
+                allDoneBanner.classList.add('hidden');
+                spinBtn.classList.remove('opacity-50', 'pointer-events-none');
+            }
+        }
+
+        function refreshAll() {
+            buildWheelSegments();
+            resizeAndDrawWheel();
+            renderSubjects();
+            updateStats();
+        }
+
+        // ==========================================
+        // 7. النوافذ المنبثقة (Modals) والإجراءات الإضافية
+        // ==========================================
+        function handlePriorityToggle() {
+            appState.priorityBoost = document.getElementById('priorityBoostToggle').checked;
+            saveState();
+            buildWheelSegments();
+            resizeAndDrawWheel();
+            showToast(appState.priorityBoost ? 'تم تفعيل أولوية المواد المهمة في العجلة' : 'تم توزيع فرص العجلة بالتساوي');
+        }
+
+        const PRESET_COLORS = ['#6366F1', '#EC4899', '#10B981', '#F59E0B', '#06B6D4', '#8B5CF6', '#F43F5E', '#14B8A6'];
+
+        function openAddModal() {
+            document.getElementById('modalTitle').textContent = 'إضافة مادة جديدة';
+            document.getElementById('editSubjectId').value = '';
+            document.getElementById('inputName').value = '';
+            document.getElementById('inputTotal').value = 8;
+            document.getElementById('inputCompleted').value = 0;
+            document.getElementById('inputDensity').value = 'heavy';
+            document.getElementById('inputNote').value = '';
+            document.getElementById('inputPriority').checked = false;
+
+            const modal = document.getElementById('subjectModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function openEditModal(id) {
+            const sub = appState.subjects.find(s => s.id === id);
+            if (!sub) return;
+
+            document.getElementById('modalTitle').textContent = 'تعديل بيانات المادة';
+            document.getElementById('editSubjectId').value = sub.id;
+            document.getElementById('inputName').value = sub.name;
+            document.getElementById('inputTotal').value = sub.total;
+            document.getElementById('inputCompleted').value = sub.completed;
+            document.getElementById('inputDensity').value = sub.density || 'heavy';
+            document.getElementById('inputNote').value = sub.note || '';
+            document.getElementById('inputPriority').checked = !!sub.priority;
+
+            const modal = document.getElementById('subjectModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeSubjectModal() {
+            const modal = document.getElementById('subjectModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function saveSubject(event) {
+            event.preventDefault();
+            const id = document.getElementById('editSubjectId').value;
+            const name = document.getElementById('inputName').value.trim();
+            const total = Math.max(1, parseInt(document.getElementById('inputTotal').value) || 1);
+            const completed = Math.min(total, Math.max(0, parseInt(document.getElementById('inputCompleted').value) || 0));
+            const density = document.getElementById('inputDensity').value;
+            const note = document.getElementById('inputNote').value.trim();
+            const priority = document.getElementById('inputPriority').checked;
+
+            if (!name) return;
+
+            if (id) {
+                const sub = appState.subjects.find(s => s.id === id);
+                if (sub) {
+                    sub.name = name;
+                    sub.total = total;
+                    sub.completed = completed;
+                    sub.density = density;
+                    sub.note = note;
+                    sub.priority = priority;
+                }
+                showToast('تم تحديث بيانات المادة');
+            } else {
+                const color = PRESET_COLORS[appState.subjects.length % PRESET_COLORS.length];
+                appState.subjects.push({
+                    id: 'sub-' + Date.now(),
+                    name,
+                    total,
+                    completed,
+                    density,
+                    note,
+                    priority,
+                    color
+                });
+                showToast('تمت إضافة المادة للعجلة بنجاح');
+            }
+
+            saveState();
+            refreshAll();
+            closeSubjectModal();
+        }
+
+        function deleteSubject(id) {
+            if (appState.subjects.length <= 1) {
+                showToast('لازم يكون فيه مادة واحدة على الأقل في العجلة', true);
+                return;
+            }
+            appState.subjects = appState.subjects.filter(s => s.id !== id);
+            if (selectedSubjectId === id) {
+                document.getElementById('resultCard').classList.add('hidden');
+                selectedSubjectId = null;
+            }
+            saveState();
+            refreshAll();
+            showToast('تم حذف المادة');
+        }
+
+        // إعادة الضبط (Reset)
+        function openResetModal() {
+            const modal = document.getElementById('resetModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeResetModal() {
+            const modal = document.getElementById('resetModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function confirmReset() {
+            appState.subjects = JSON.parse(JSON.stringify(DEFAULT_SUBJECTS));
+            appState.daysLeft = 30;
+            selectedSubjectId = null;
+            document.getElementById('resultCard').classList.add('hidden');
+            saveState();
+            refreshAll();
+            closeResetModal();
+            showToast('تمت إعادة ضبط خطة شهر 12 من البداية!');
+        }
+
+        // تعديل الأيام المتبقية
+        function adjustDaysLeft() {
+            document.getElementById('inputDaysLeft').value = appState.daysLeft;
+            const modal = document.getElementById('daysModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeDaysModal() {
+            const modal = document.getElementById('daysModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function saveDaysLeft() {
+            const val = parseInt(document.getElementById('inputDaysLeft').value);
+            if (val && val >= 1 && val <= 90) {
+                appState.daysLeft = val;
+                saveState();
+                updateStats();
+                showToast(`تم تحديث المدة المتبقية إلى ${val} يوم`);
+            }
+            closeDaysModal();
+        }
+
+        // إشعار Toast
+        let toastTimeout;
+        function showToast(msg, isWarning = false) {
+            const toast = document.getElementById('toast');
+            const icon = document.getElementById('toastIcon');
+            document.getElementById('toastMsg').textContent = msg;
+
+            icon.className = isWarning
+                ? 'fa-solid fa-circle-exclamation text-amber-400 text-base'
+                : 'fa-solid fa-circle-check text-emerald-400 text-base';
+
+            toast.classList.remove('opacity-0', 'translate-y-4');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-4');
+            }, 3000);
+        }
+
+        // ==========================================
+        // 8. بدء التشغيل وتجاوب الشاشة
+        // ==========================================
+        window.addEventListener('resize', () => {
+            resizeAndDrawWheel();
+        });
+
+        window.onload = function () {
+            loadState();
+            refreshAll();
+        };
+    </script>
+</body>
+</html>
